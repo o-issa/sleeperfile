@@ -4,7 +4,7 @@ import secrets
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import checker
+from sleeperfile import checker
 
 
 def make_server(root, port=0):

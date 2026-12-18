@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sleeperfile"
+version = "0.1.0"
+description = "Find the files in your project that are waiting to run."
+readme = "README.md"
+requires-python = ">=3.9"
+
+[project.scripts]
+sleeperfile = "sleeperfile.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/o-issa/sleeperfile"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sleeperfile = ["page.html", "places.tsv"]

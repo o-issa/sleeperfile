@@ -12,5 +12,5 @@ docker run --rm --network none \
     -v "$PWD/lab:/lab:ro" -v "$PWD/finder:/finder:ro" -v "$PWD/lab/out:/out" \
     "$IMAGE" bash /lab/learn.sh
 result=$?
-[ $result -eq 0 ] && cp lab/out/places.tsv places.tsv
+[ $result -eq 0 ] && cp lab/out/places.tsv src/sleeperfile/places.tsv
 exit $result
