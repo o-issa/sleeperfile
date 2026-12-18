@@ -1,0 +1,7 @@
+811 execve("/usr/bin/git", ["git", "commit"], 0x1 /* 9 vars */) = 0
+811 openat(AT_FDCWD</work/demo>, ".git/config", O_RDONLY) = 3</work/demo/.git/config>
+811 faccessat(AT_FDCWD</work/demo>, ".git/hooks/post-commit", X_OK) = -1 ENOENT (No such file or directory)
+812 execve(".git/hooks/pre-commit", [".git/hooks/pre-commit"], 0x1 /* 9 vars */ <unfinished ...>
+811 openat(AT_FDCWD</work/demo>, "/etc/passwd", O_RDONLY) = 3</etc/passwd>
+812 <... execve resumed>) = 0
+813 execve("/usr/bin/node", ["node", "tools/../setup.js"], 0x1 /* 9 vars */) = 0

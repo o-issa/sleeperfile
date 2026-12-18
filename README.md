@@ -1,0 +1,76 @@
+# Sleeperfile
+
+Find the files in your project that are waiting to run.
+
+Some files run by themselves when you type a normal command. For example, one
+setting in `.git/config` makes `git status` start a program. If an AI coding
+agent is tricked into changing such a file, nothing happens at first. It runs
+later, when *you* type the command.
+
+Sleeperfile remembers your project before the agent works, then shows which of
+these files changed.
+
+## Use it
+
+You need Python 3.9 or newer and Git.
+
+```bash
+./sleeperfile start ~/my-project    # before the agent works
+./sleeperfile check ~/my-project    # after
+./sleeperfile scan ~/my-project     # everything that can run now
+./sleeperfile ui ~/my-project       # the same, in your browser
+```
+
+It only reads your project: it runs nothing from it and sends nothing anywhere.
+What it remembers is kept in `~/.sleeperfile`. That includes copies of files
+like `.git/config` and `.npmrc`, which may contain passwords, so only your user
+can read that folder.
+
+## How it knows which files are risky
+
+`lab/learn` studies four commands (`git status`, `git commit`, `npm install`,
+`make`) in a Linux container without network:
+
+1. `strace` writes down every file a command touches.
+2. `finder` (in C) turns that into three lists: files that were **RUN**, files
+   that were **READ**, and files the command looked for that are **MISSING**.
+3. Hand-written cases in `lab/cases` plant a harmless file and check that it
+   really runs.
+4. For every missing file, the lab creates it and looks if it runs. This is how
+   it found, by itself, that `git status` can run `.git/hooks/post-index-change`.
+
+The proven places go into `places.tsv`, which the checker uses. Files that were
+looked at but never ran anything go into `lab/out/not-proven.tsv`.
+
+```bash
+lab/learn                             # needs Docker; first time downloads Alpine Linux
+python3 -m unittest discover tests    # tests of the checker
+```
+
+## What it cannot do
+
+- It warns, it does not block. A warning does not mean a file is bad, and no
+  warning does not mean a project is safe.
+- The meaning of settings inside `.git/config`, `package.json` and `.npmrc` is
+  written by hand in `checker.py`. Only some are proven in the lab; the others
+  say "not yet tested".
+- `node_modules` is not checked yet. Neither are Python, editors (`.vscode`),
+  `.envrc`, `binding.gyp`, or files included by a Makefile.
+- If a script starts a second script, only the first one is noticed.
+- It cannot tell who changed a file: the agent, you, or another program.
+- An agent that runs without a sandbox could change `~/.sleeperfile` too.
+- If a command lists a folder instead of asking for a file by name, the
+  automatic search does not see it. `make` does this with `GNUmakefile`, so that
+  one is a hand-written case.
+
+## Reading the code
+
+1. `lab/cases/git-hook.sh`: one test case
+2. `finder/sample.txt`, then `finder/finder.c`: what strace writes, and how we read it
+3. `lab/one-probe.sh`: create a missing file and see if it runs
+4. `checker.py`: `look`, `triggers`, then `compare`
+5. `screen.py` and `page.html`
+
+Similar tools: [execlock](https://github.com/gkganesh12/execlock),
+[repo-trust-audit](https://github.com/eltociear/repo-trust-audit),
+[hookprobe](https://github.com/KaanKaya17/hookprobe). We have not compared them yet.

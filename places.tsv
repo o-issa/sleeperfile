@@ -1,0 +1,16 @@
+# place	command	how we know. Made by lab/learn.sh, do not edit by hand.
+.git/config	git commit	git-hooks-path
+.git/config	git status	git-filter
+.git/config	git status	git-fsmonitor
+.git/hooks/commit-msg	git commit	found automatically (script)
+.git/hooks/post-commit	git commit	found automatically (script)
+.git/hooks/post-index-change	git status	found automatically (script)
+.git/hooks/pre-commit	git commit	found automatically (script)
+.git/hooks/pre-commit	git commit	git-hook
+.git/hooks/prepare-commit-msg	git commit	found automatically (script)
+.git/hooks/reference-transaction	git commit	found automatically (script)
+.npmrc	npm install	npm-script-shell
+GNUmakefile	make	gnumakefile
+Makefile	make	makefile
+makefile	make	lowercase-makefile
+package.json	npm install	npm-postinstall

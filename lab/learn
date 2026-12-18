@@ -1,0 +1,16 @@
+#!/bin/sh
+# Build the Linux lab and learn. The lab has no network and cannot write here,
+# except in lab/out.
+cd "$(dirname "$0")/.." || exit 1
+IMAGE=$LAB_IMAGE                    # set LAB_IMAGE to use an image you already have
+if [ -z "$IMAGE" ]; then
+    IMAGE=sleeperfile-lab
+    docker build -t $IMAGE lab || exit 1
+fi
+mkdir -p lab/out
+docker run --rm --network none \
+    -v "$PWD/lab:/lab:ro" -v "$PWD/finder:/finder:ro" -v "$PWD/lab/out:/out" \
+    "$IMAGE" bash /lab/learn.sh
+result=$?
+[ $result -eq 0 ] && cp lab/out/places.tsv places.tsv
+exit $result

@@ -1,0 +1,5 @@
+finder/finder
+finder/finder.dSYM/
+__pycache__/
+.DS_Store
+lab/out/

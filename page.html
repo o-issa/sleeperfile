@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleeperfile</title>
+<style>
+:root { --bg:#f5f6f8; --card:#fff; --text:#1c2430; --soft:#5b6675; --line:#dde1e7; --main:#274690; --warn:#a13d00; --warnbg:#fff1e6; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161d; --card:#1b212b; --text:#e8ecf2; --soft:#9daaba; --line:#323b48; --main:#8fb0ff; --warn:#ffb27d; --warnbg:#3a2415; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:760px; margin:0 auto; padding:32px 16px; }
+h1 { margin:0; font-size:26px; }
+.soft { color:var(--soft); overflow-wrap:anywhere; }
+.buttons { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0; }
+button { font:inherit; padding:8px 16px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; }
+button.main { background:var(--main); border-color:var(--main); color:var(--bg); font-weight:600; }
+button:disabled { opacity:.5; cursor:wait; }
+button:focus-visible, summary:focus-visible { outline:3px solid var(--main); outline-offset:2px; }
+#message { font-size:18px; font-weight:600; min-height:27px; }
+article { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:12px 0; overflow-wrap:anywhere; }
+article h2 { font:600 17px ui-monospace, monospace; margin:6px 0; }
+.tag { font-size:13px; font-weight:600; padding:2px 8px; border-radius:6px; color:var(--warn); background:var(--warnbg); }
+code, pre { font:14px/1.5 ui-monospace, monospace; }
+pre { overflow:auto; background:var(--bg); padding:12px; border-radius:8px; white-space:pre; }
+details { margin:8px 0 12px; } summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sleeperfile</h1>
+  <p class="soft" id="project"></p>
+  <div class="buttons">
+    <button id="start">1. Start (before the agent)</button>
+    <button id="check" class="main">2. Check (after the agent)</button>
+    <button id="scan">Show everything that can run</button>
+  </div>
+  <p id="message" role="status">Press Start before your AI agent works.</p>
+  <div id="list"></div>
+  <p class="soft">Nothing leaves your computer, and nothing in your project is run. A warning does not mean a file is bad: look at it and decide.</p>
+</main>
+<script>
+const project = PROJECT_NAME;
+const key = new URLSearchParams(location.search).get("key");
+const byId = id => document.getElementById(id);
+byId("project").textContent = project;
+
+// Always textContent, never innerHTML: file names can contain anything.
+function make(tag, text, parent, className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+async function ask(action, data = {}) {
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  byId("message").textContent = "Looking at your files…";
+  try {
+    const response = await fetch("/api/" + action, {
+      method: "POST", headers: { "X-Key": key }, body: JSON.stringify(data) });
+    if (!response.ok) throw new Error();
+    show(await response.json());
+  } catch {
+    byId("message").textContent = "Cannot reach Sleeperfile. Is it still running in the terminal?";
+  }
+  document.querySelectorAll("button").forEach(b => b.disabled = false);
+}
+
+function show(answer) {
+  byId("message").textContent = answer.message;
+  byId("list").replaceChildren();
+  for (const w of answer.warnings || []) {
+    const card = make("article", "", byId("list"));
+    make("span", w.reason, card, "tag");
+    make("h2", w.file, card);
+    const line = make("p", "Runs ", card);
+    make("code", w.runs, line);
+    line.append(" when you type ");
+    make("code", w.command, line);
+    make("p", "Because of: " + w.what + (w.proven ? " (proven in our lab)" : " (from the documentation, not tested yet)"), card, "soft");
+    if (w.diff.length && !answer.scan) {
+      const details = make("details", "", card);
+      make("summary", "See what changed", details);
+      make("pre", w.diff.join("\n"), details);
+    }
+    if (!answer.scan) {
+      make("button", "It's safe", card).onclick = () =>
+        ask("accept", { file: w.file, fingerprint: w.fingerprint });
+    }
+  }
+}
+for (const action of ["start", "check", "scan"]) byId(action).onclick = () => ask(action);
+</script>
+</body>
+</html>
